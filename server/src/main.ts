@@ -52,6 +52,6 @@ createServer((req, res) => {
   let file = normalize(join(webDir, url.split('?')[0]));
   if (!file.startsWith(webDir) || !existsSync(file) || statSync(file).isDirectory()) file = join(webDir, 'index.html');
   if (!existsSync(file)) { res.writeHead(404).end('web build missing: run npm run build:web'); return; }
-  res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream', 'x-content-type-options': 'nosniff' }).end(readFileSync(file));
+  res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'" }).end(readFileSync(file));
 }).listen(port, () => console.log(`Homi API on http://localhost:${port}`));
 setInterval(() => { try { app.runJobs(); } catch (e: any) { console.error('job failed', e?.message); } }, 60_000).unref();

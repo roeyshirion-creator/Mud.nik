@@ -1,0 +1,8 @@
+# Architecture (as built)
+- **API** `server/src`: tiny router with central gates (`public | user | member | paid | operator`). `paid` re-evaluates `status AND paid_through > now` on every request; manual suspension wins. Tenancy: household comes from the caller's active membership (`X-Household` is only a *selector*, verified against memberships); unknown/foreign IDs answer 404.
+- **Data** SQLite (single writer). Append-only (trigger-enforced): `xp_ledger`, `payments`, `audit_log`, `task_events`, `coupon_chain`. Balances are derived from the ledger. Unique `ref` columns give idempotency. Unique-claim races are decided by `UPDATE ... WHERE status=...` + `changes===1`.
+- **Identity** scrypt, HMAC tokens with audience (`app`, `admin`, `admin-mfa`), TOTP MFA for operators, hashed single-use invitations, enumeration-neutral login/recovery, in-memory throttling.
+- **Billing** operator verifies a Bit receipt -> one transaction inserts the receipt and extends from `max(now, paid_through)` by one calendar month in the household timezone. No auto-charge, no backdating. Refund = compensating row.
+- **Privacy** no birth dates stored (age is checked once); operator views expose billing facts only; notifications carry template keys, never message bodies; deletion job purges personal content but keeps payments + audit.
+- **Client** React PWA, hash routes, logical CSS (RTL/LTR), tokens in `web/src/styles/tokens.css`, service worker caches only the app shell (never `/api`), paid state dropped on 402/household switch (`epoch`).
+- **Known architectural gap**: tenancy is enforced in the API layer and by tests; there is no database-level RLS (SQLite). Production target is Postgres + RLS (see blockers).

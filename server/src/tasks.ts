@@ -14,7 +14,7 @@ function event(db: Ctx['db'], hid: string, taskId: string, actor: string | null,
 const present = (t: any) => ({
   id: t.id, title: t.title, description: t.description, category: t.category, assigneeId: t.assignee_id, completedBy: t.completed_by,
   points: t.points, dueAt: t.due_at, status: t.status, requiresApproval: !!t.requires_approval, proofRequired: !!t.proof_required,
-  eligibleRoles: String(t.eligible_roles).split(','), recurrence: t.recurrence ? JSON.parse(t.recurrence) : null, version: t.version,
+  eligibleRoles: String(t.eligible_roles).split(','), recurrence: t.recurrence ? JSON.parse(t.recurrence) : null, version: t.version, approvedAt: t.approved_at,
 });
 export function award(ctx: Ctx, t: any, userId: string, by: string | null, points: number) {
   // Exactly one award per task: UNIQUE ref makes a replay a no-op even if called twice.
@@ -26,6 +26,13 @@ function getTask(r: Req, id: string) {
   if (!t) throw notFound(); // same answer for "does not exist" and "belongs to another family"
   return t;
 }
+
+route('POST', '/api/recurrence/preview', 'paid', (r) => {
+  const rule = r.body.recurrence as Recurrence;
+  oneOf(rule?.freq, 'recurrence', ['daily', 'weekdays', 'weekly', 'monthly'] as const);
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(rule.time))) throw bad('invalid_recurrence');
+  return { next: nextOccurrences(rule, r.ctx.now(), String(r.household!.billing_tz), 3), timezone: r.household!.billing_tz };
+});
 
 route('POST', '/api/tasks', 'paid', (r) => {
   need(r, 'task.create');

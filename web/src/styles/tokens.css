@@ -1,0 +1,18 @@
+:root {
+  --canvas: #F8F7F3; --ink: #202C2B; --primary: #246B60; --pressed: #185249; --mint: #DDEFE6; --coral: #F28C76;
+  --yellow: #F4C96B; --blue: #DCEAF4; --border: #E8EBE6; --surface: #FFFFFF; --muted: #4F5E5C; --danger: #A33A27; --danger-bg: #FBE3DD;
+  --on-primary: #FFFFFF;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --margin: 20px;
+  --r-btn: 14px; --r-input: 12px; --r-card: 18px;
+  --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --t-press: 160ms; --t-sheet: 220ms; --t-nav: 240ms;
+  --font: 'Inter Variable', 'Heebo Variable', system-ui, sans-serif;
+}
+:lang(he) { --font: 'Heebo Variable', 'Inter Variable', system-ui, sans-serif; }
+:root[data-theme='dark'] {
+  --canvas: #141B1A; --ink: #EAF0EE; --primary: #6CC4B2; --pressed: #8AD3C4; --mint: #1E3A35; --coral: #F28C76; --yellow: #F4C96B; --blue: #1F3442;
+  --border: #2A3735; --surface: #1B2423; --muted: #A9B8B5; --on-primary: #0E1A18; --danger: #FFB4A4; --danger-bg: #4A2620;
+}
+/* Reference grid capture (390x844): iPhone-like safe areas */
+:root[data-ref] { --safe-top: 47px; --safe-bottom: 34px; }
+@media (prefers-reduced-motion: reduce) { :root { --t-press: 0ms; --t-sheet: 0ms; --t-nav: 0ms; } }
